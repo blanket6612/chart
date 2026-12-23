@@ -8,7 +8,11 @@ const CRYPTO_POLL_INTERVAL_MS = 60000; // 크립토 옵션 체인 1분 주기 (W
 const CRYPTO_8H_MS = 8 * 3600 * 1000;
 
 const WATCHLIST_STORAGE_KEY = "us_opt_quick_watchlist_v1";
-const DIFF_KEYS = ['maxpain','zerogamma','zerodelta','netgamma','netdelta','skew','pcr','netvega','nettheta','netvanna','netcharm'];
+const DIFF_KEYS = [
+    'maxpain','zerogamma','zerodelta','netgamma','netdelta','skew','pcr',
+    'tieriv','bf25','netvega','nettheta','netvanna','netcharm','netvomma'
+];
+const VOL_HISTORY_TTL_MS = 30 * 60 * 1000; // 52주 IV/HV/RV 히스토리 캐시 유효시간 (30분)
 
 const US_MARKET_HOLIDAYS = new Set([
     "2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25",
@@ -108,9 +112,15 @@ let perpPrice = 0;
 let perpFundingRate = null;
 let perpPairSymbol = "";
 let currentAtmIv30 = 0;
+let currentAtmIv9d = 0;
 let rawCboeChain = null;
 let latestMetrics = {};
+let latestTierSummaries = {};
 let latestExportState = null;
+
+// US 변동성 히스토리 / 실현변동성(RV) / VIX 벤치마크 캐시
+const usVolHistoryCache = {}; // sym -> { rv10d, rv30d, parkinsonRv30d, hv52wRank, hv52wPct, hv52wLow, hv52wHigh, sampleDays, fetchedAt }
+const usVixBenchmarkCache = { spot: 0, ivr52w: null, ivp52w: null, low52w: 0, high52w: 0, sampleDays: 0, fetchedAt: 0 };
 
 // Crypto (BTC · ETH) 런타임 캐시 및 상태
 function createInitialCryptoCoinState(coin) {
@@ -121,6 +131,15 @@ function createInitialCryptoCoinState(coin) {
         dvol30: 0,
         atmIv7d: 0,
         atmIv30Fallback: 0,
+        dvolHistory365: [],
+        ivr52w: null,
+        ivp52w: null,
+        dvol52wLow: 0,
+        dvol52wHigh: 0,
+        rv7d: null,
+        rv30d: null,
+        parkinsonRv30d: null,
+        volHistoryFetchedAt: 0,
         deribitInverseRaw: null,
         deribitUsdcRaw: null,
         okxOiMap: {},           // `${expStr}_${strike}_${C|P}` -> coin OI (실시간)
@@ -131,6 +150,7 @@ function createInitialCryptoCoinState(coin) {
         venueRoute: "Direct",
         trades8hMap: new Map(), // trade_id -> trade record (최근 8시간 롤링 버퍼)
         metrics: {},
+        tierSummaries: {},
         exportState: null,
         lastUpdatedStr: "--:--:--"
     };

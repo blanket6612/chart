@@ -61,6 +61,8 @@ function buildFourTierCsvContent() {
             "Chain_Scope", "Venue_Mode", "Dealer_Model", "Inverse_Delta_Adjusted", "CSV_Scope",
             "Deribit_Index_Spot", "Spot_8h_Ago", "Spot_8h_Chg_Pct", "Binance_Perp", "Basis_USD",
             "Funding_Rate_Pct", "DVOL_30D_Pct", "ATM_IV_7D_Pct",
+            "IVR_52W_Pct", "IVP_52W_Pct", "RV_Short_Pct", "RV_30D_Pct", "VRP_30D_PctP",
+            "Wing_or_Term_Spread_PctP", "T1_GEX_Share_Pct", "Structural_T3T4_GEX_USD",
             "Deribit_OI_Coin_T8h", "OKX_Live_OI_Coin", "Bybit_Live_OI_Coin"
         ]);
         rows.push([
@@ -82,6 +84,14 @@ function buildFourTierCsvContent() {
             liveFundingPct,
             st.dvol30 > 0 ? Number(st.dvol30.toFixed(2)) : "",
             st.atmIv7d > 0 ? Number(st.atmIv7d.toFixed(2)) : "",
+            st.ivr52w ?? "",
+            st.ivp52w ?? "",
+            st.rvShortPct ?? "",
+            st.rv30dPct ?? "",
+            st.vrp30dPctP ?? "",
+            st.termOrWingSpreadPctP ?? "",
+            st.t1GexSharePct ?? "",
+            st.structuralGexUsd ?? "",
             Number((st.deribitTotalOi || 0).toFixed(2)),
             Number((st.okxTotalOi || 0).toFixed(2)),
             Number((st.bybitTotalOi || 0).toFixed(2))
@@ -91,19 +101,21 @@ function buildFourTierCsvContent() {
         // Section 2: CRYPTO 4-TIER GREEKS
         rows.push(["[4-TIER_GREEKS]"]);
         rows.push([
-            "Tier_Code", "Tier_Label", "Expiry", "DTE", "Forward_Price", "Regime", "Red_Zone_8h_Shock",
-            "Zero_Gamma", "Zero_Delta", "Max_Pain", "Net_GEX_USD", "Net_Delta_Coin", "Net_Delta_USD",
-            "Skew_25D_PctP", "PCR_OI", "PCR_RT_Vol", "Total_Call_OI_Coin", "Total_Put_OI_Coin",
+            "Tier_Code", "Tier_Label", "Expiry", "DTE", "Forward_Price", "Regime_Code", "Red_Zone_8h_Shock",
+            "Tier_ATM_IV_Pct", "Expected_Move_1Sigma_Pct", "Expected_Low_1Sigma", "Expected_High_1Sigma",
+            "Zero_Gamma", "Zero_Delta", "Max_Pain", "Net_GEX_USD", "Tier_GEX_Share_Pct", "Net_Delta_Coin", "Net_Delta_USD",
+            "Skew_25D_PctP", "Butterfly_25D_PctP", "PCR_OI", "PCR_RT_Vol", "Total_Call_OI_Coin", "Total_Put_OI_Coin",
             "Total_Call_RT_Vol_Coin", "Total_Put_RT_Vol_Coin",
-            "Net_Vega_USD_Per_1Pct", "Net_Theta_USD_Per_Day", "Net_Vanna_Coin_Per_1Pct", "Net_Charm_Coin_Per_Day",
+            "Net_Vega_USD_Per_1Pct", "Net_Theta_USD_Per_Day", "Net_Vanna_Coin_Per_1Pct", "Net_Charm_Coin_Per_Day", "Net_Vomma_USD_Per_1PctSq",
             "Top1_PWall_Strike", "Top1_PWall_OI_Coin", "Top1_CWall_Strike", "Top1_CWall_OI_Coin"
         ]);
         st.tiers.forEach(t => {
             rows.push([
                 t.tierCode, t.tierLabel, t.expiry, t.dte, t.forwardPrice, t.regime, t.preSettlementLag ? "YES" : "NO",
-                t.zeroGamma, t.zeroDelta, t.maxPain, t.netGexUsd, t.netDeltaShares, t.netDeltaUsd,
-                t.skew25dPctP, t.pcrOi, t.pcrVol, t.totalCallOi, t.totalPutOi, t.totalCallVol, t.totalPutVol,
-                t.netVegaUsd, t.netThetaUsd, t.netVannaShares, t.netCharmShares,
+                t.tierAtmIvPct ?? "", t.em1SigmaPct ?? "", t.emLow1Sigma ?? "", t.emHigh1Sigma ?? "",
+                t.zeroGamma, t.zeroDelta, t.maxPain, t.netGexUsd, t.tierGexSharePct ?? "", t.netDeltaShares, t.netDeltaUsd,
+                t.skew25dPctP, t.bf25dPctP ?? "", t.pcrOi, t.pcrVol, t.totalCallOi, t.totalPutOi, t.totalCallVol, t.totalPutVol,
+                t.netVegaUsd, t.netThetaUsd, t.netVannaShares, t.netCharmShares, t.netVommaUsd ?? "",
                 t.top1PWallStrike, t.top1PWallOi, t.top1CWallStrike, t.top1CWallOi
             ]);
         });
@@ -141,7 +153,9 @@ function buildFourTierCsvContent() {
     rows.push([
         "Captured_At_KST", "Symbol", "Cadence", "Session_Mode", "Price_Ref_Mode", "Dealer_Model",
         "CSV_Scope", "RiskFree_Rate_Pct", "Dividend_Yield_Pct", "Cboe_Spot", "Effective_Spot",
-        "Binance_Perp", "Basis_USD", "Funding_Rate_Pct", "ATM_IV_30D_Pct"
+        "Binance_Perp", "Basis_USD", "Funding_Rate_Pct", "ATM_IV_30D_Pct", "ATM_IV_9D_Pct",
+        "IVR_52W_Pct", "IVP_52W_Pct", "RV_Short_Pct", "RV_30D_Pct", "VRP_30D_PctP",
+        "Wing_or_Term_Spread_PctP", "T1_GEX_Share_Pct", "Structural_T3T4_GEX_USD"
     ]);
     rows.push([
         st.capturedAt,
@@ -158,24 +172,35 @@ function buildFourTierCsvContent() {
         livePerp,
         liveBasis,
         liveFundingPct,
-        st.atmIv30 > 0 ? Number(st.atmIv30.toFixed(2)) : ""
+        st.atmIv30 > 0 ? Number(st.atmIv30.toFixed(2)) : "",
+        st.atmIv9d > 0 ? Number(st.atmIv9d.toFixed(2)) : "",
+        st.ivr52w ?? "",
+        st.ivp52w ?? "",
+        st.rvShortPct ?? "",
+        st.rv30dPct ?? "",
+        st.vrp30dPctP ?? "",
+        st.termOrWingSpreadPctP ?? "",
+        st.t1GexSharePct ?? "",
+        st.structuralGexUsd ?? ""
     ]);
     rows.push([]);
 
     rows.push(["[4-TIER_GREEKS]"]);
     rows.push([
-        "Tier_Code", "Tier_Label", "Expiry", "DTE", "Regime", "Pre_Settlement_Lag",
-        "Zero_Gamma", "Zero_Delta", "Max_Pain", "Net_GEX_USD", "Net_Delta_Shares", "Net_Delta_USD",
-        "Skew_25D_PctP", "PCR_OI", "PCR_Vol", "Total_Call_OI", "Total_Put_OI", "Total_Call_Vol", "Total_Put_Vol",
-        "Net_Vega_USD_Per_1Pct", "Net_Theta_USD_Per_Day", "Net_Vanna_Shares_Per_1Pct", "Net_Charm_Shares_Per_Day",
+        "Tier_Code", "Tier_Label", "Expiry", "DTE", "Regime_Code", "Pre_Settlement_Lag",
+        "Tier_ATM_IV_Pct", "Expected_Move_1Sigma_Pct", "Expected_Low_1Sigma", "Expected_High_1Sigma",
+        "Zero_Gamma", "Zero_Delta", "Max_Pain", "Net_GEX_USD", "Tier_GEX_Share_Pct", "Net_Delta_Shares", "Net_Delta_USD",
+        "Skew_25D_PctP", "Butterfly_25D_PctP", "PCR_OI", "PCR_Vol", "Total_Call_OI", "Total_Put_OI", "Total_Call_Vol", "Total_Put_Vol",
+        "Net_Vega_USD_Per_1Pct", "Net_Theta_USD_Per_Day", "Net_Vanna_Shares_Per_1Pct", "Net_Charm_Shares_Per_Day", "Net_Vomma_USD_Per_1PctSq",
         "Top1_PWall_Strike", "Top1_PWall_OI", "Top1_CWall_Strike", "Top1_CWall_OI"
     ]);
     st.tiers.forEach(t => {
         rows.push([
             t.tierCode, t.tierLabel, t.expiry, t.dte, t.regime, t.preSettlementLag ? "YES" : "NO",
-            t.zeroGamma, t.zeroDelta, t.maxPain, t.netGexUsd, t.netDeltaShares, t.netDeltaUsd,
-            t.skew25dPctP, t.pcrOi, t.pcrVol, t.totalCallOi, t.totalPutOi, t.totalCallVol, t.totalPutVol,
-            t.netVegaUsd, t.netThetaUsd, t.netVannaShares, t.netCharmShares,
+            t.tierAtmIvPct ?? "", t.em1SigmaPct ?? "", t.emLow1Sigma ?? "", t.emHigh1Sigma ?? "",
+            t.zeroGamma, t.zeroDelta, t.maxPain, t.netGexUsd, t.tierGexSharePct ?? "", t.netDeltaShares, t.netDeltaUsd,
+            t.skew25dPctP, t.bf25dPctP ?? "", t.pcrOi, t.pcrVol, t.totalCallOi, t.totalPutOi, t.totalCallVol, t.totalPutVol,
+            t.netVegaUsd, t.netThetaUsd, t.netVannaShares, t.netCharmShares, t.netVommaUsd ?? "",
             t.top1PWallStrike, t.top1PWallOi, t.top1CWallStrike, t.top1CWallOi
         ]);
     });

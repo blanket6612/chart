@@ -22,14 +22,14 @@ function updateCryptoLiveSpotHeader(coin) {
     if (snap && snap.spotPrice > 0) {
         const dSpot = spotRef - snap.spotPrice;
         diffEl.innerText = `${dSpot >= 0 ? '+' : ''}${dSpot.toFixed(coin === 'BTC' ? 0 : 1)}`;
-        diffEl.className = `text-[10px] font-num ${dSpot >= 0 ? 'text-pos' : 'text-neg'}`;
+        diffEl.className = `text-xs font-num font-semibold ${dSpot >= 0 ? 'text-pos' : 'text-neg'}`;
     } else if (st.spot8hAgo > 0) {
         const chg8h = ((spotRef - st.spot8hAgo) / st.spot8hAgo) * 100;
         const isShock = Math.abs(chg8h) >= 4.0;
         diffEl.innerText = `8h ${chg8h >= 0 ? '+' : ''}${chg8h.toFixed(2)}%`;
-        diffEl.className = `text-[10px] font-num ${
+        diffEl.className = `text-xs font-num font-semibold ${
             isShock
-                ? 'px-1 rounded bg-rose-950/70 text-rose-300 border border-rose-700/60 font-semibold'
+                ? 'px-1.5 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-600/60'
                 : (chg8h >= 0 ? 'text-pos' : 'text-neg')
         }`;
     }
@@ -51,15 +51,15 @@ function updateCryptoLiveDvolHeader(coin) {
     if (snap && snap.iv30 > 0 && effectiveDvol > 0) {
         const dIv = effectiveDvol - snap.iv30;
         diffEl.innerText = `${dIv >= 0 ? '+' : ''}${dIv.toFixed(2)}%p`;
-        diffEl.className = `text-[10px] font-num ${dIv >= 0 ? 'text-neg' : 'text-pos'}`;
+        diffEl.className = `text-xs font-num font-semibold ${dIv >= 0 ? 'text-neg' : 'text-pos'}`;
     } else if (st.atmIv7d > 0 && effectiveDvol > 0) {
         const spread = st.atmIv7d - effectiveDvol;
         const isBackw = spread > 1.0;
         diffEl.innerText = `7D ${st.atmIv7d.toFixed(1)}%${isBackw ? ' 역전' : ''}`;
-        diffEl.className = `text-[10px] font-num ${
+        diffEl.className = `text-xs font-num font-semibold ${
             isBackw
-                ? 'px-1 rounded bg-rose-950/70 text-rose-300 border border-rose-700/60 font-semibold'
-                : 'text-zinc-400'
+                ? 'px-1.5 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-600/60'
+                : 'text-zinc-300'
         }`;
     } else {
         diffEl.innerText = "";
@@ -137,11 +137,11 @@ function renderCryptoBridgeStrip(coin, venueTotals, flowSummary, spotRef, spot8h
     const isRedShock = Math.abs(spot8hChgPct) >= 4.0;
     let zoneBadgeHtml = "";
     if (isRedShock) {
-        zoneBadgeHtml = `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-950/60 text-rose-300 border border-rose-700/60">RED ZONE · 8h 현물 ${spot8hChgPct >= 0 ? '+' : ''}${spot8hChgPct.toFixed(1)}% 급변 (0DTE OI 단독 판독 주의)</span>`;
+        zoneBadgeHtml = `<span class="status-pill status-pill-red"><span class="status-pill-dot bg-rose-400"></span>8h 현물 ${spot8hChgPct >= 0 ? '+' : ''}${spot8hChgPct.toFixed(1)}% 급변 · 단기 OI 단독 판독 주의</span>`;
     } else if (clockState.isFinalHourImmediate) {
-        zoneBadgeHtml = `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-teal-950/60 text-teal-300 border border-teal-700/60">SYNC WINDOW · 16~17시 KST 지연 Block RFQ 전량 공시 구간</span>`;
+        zoneBadgeHtml = `<span class="status-pill status-pill-teal"><span class="status-pill-dot bg-teal-300"></span>16~17시 KST 지연 Block RFQ 전량 공시 구간</span>`;
     } else {
-        zoneBadgeHtml = `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-950/40 text-emerald-300 border border-emerald-800/50">T3·T4 거시벽 GREEN (85~95%) · T1·T2 8h 유량 보정 활성</span>`;
+        zoneBadgeHtml = `<span class="status-pill status-pill-green"><span class="status-pill-dot bg-emerald-400"></span>T3·T4 거시 신뢰(85~95%) · T1·T2 8h 유량 보정 활성</span>`;
     }
 
     const netFlowCls = flowSummary.netTaker >= 0 ? "text-pos" : "text-neg";
@@ -150,55 +150,55 @@ function renderCryptoBridgeStrip(coin, venueTotals, flowSummary, spotRef, spot8h
         : "";
 
     stripEl.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-xs">
             <!-- 1. 멀티베뉴 OI 분포 (Deribit t-8h vs OKX·Bybit Live 0h) -->
-            <div class="metric-cell p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">Multi-Venue OI Breakdown</span>
-                    <span class="text-[10px] font-num text-zinc-400">총 ${fmtCoinAmt(deribitOi + liveAuxOi)} ${coin} (${fmtLargeUSD((deribitOi + liveAuxOi) * spotRef)})</span>
+            <div class="metric-cell p-3.5">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <span class="text-xs font-bold text-zinc-200 uppercase tracking-wide">Multi-Venue OI Breakdown</span>
+                    <span class="text-xs font-num text-zinc-300 font-medium">총 ${fmtCoinAmt(deribitOi + liveAuxOi)} ${coin} (${fmtLargeUSD((deribitOi + liveAuxOi) * spotRef)})</span>
                 </div>
-                <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden flex mb-2">
+                <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden flex mb-2.5">
                     <div style="width:${deribitShare}%" class="bg-amber-500" title="Deribit ${deribitShare}%"></div>
                     <div style="width:${okxShare}%" class="bg-teal-400" title="OKX Live ${okxShare}%"></div>
                     <div style="width:${bybitShare}%" class="bg-sky-400" title="Bybit Live ${bybitShare}%"></div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-num">
-                    <span class="text-amber-300">Deribit(t−8h) <strong>${fmtCoinAmt(deribitOi)}</strong> (${deribitShare}%)</span>
-                    <span class="text-teal-300">OKX·Bybit(실시간) <strong>${fmtCoinAmt(liveAuxOi)}</strong> (${(parseFloat(okxShare) + parseFloat(bybitShare)).toFixed(1)}%)${auxDeltaStr}</span>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-num">
+                    <span class="text-amber-300">Deribit(t−8h) <strong class="text-amber-200">${fmtCoinAmt(deribitOi)}</strong> (${deribitShare}%)</span>
+                    <span class="text-teal-300">OKX·Bybit(실시간) <strong class="text-teal-200">${fmtCoinAmt(liveAuxOi)}</strong> (${(parseFloat(okxShare) + parseFloat(bybitShare)).toFixed(1)}%)${auxDeltaStr}</span>
                 </div>
             </div>
 
             <!-- 2. 8시간 실체결 플로우 브리지 & 지연 Block RFQ -->
-            <div class="metric-cell p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">8H Real-Time Flow Bridge</span>
-                    <span class="text-[10px] font-num text-zinc-400">최근 8h 체결 ${flowSummary.tradeCount.toLocaleString('en-US')}건</span>
+            <div class="metric-cell p-3.5">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <span class="text-xs font-bold text-zinc-200 uppercase tracking-wide">8H Real-Time Flow Bridge</span>
+                    <span class="text-xs font-num text-zinc-300 font-medium">최근 8h 체결 ${flowSummary.tradeCount.toLocaleString('en-US')}건</span>
                 </div>
-                <div class="flex items-baseline justify-between gap-2">
-                    <div class="font-num text-sm font-bold ${netFlowCls}">
+                <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                    <div class="font-num text-base font-bold ${netFlowCls}">
                         순 테이커 ${fmtSignedCoin(flowSummary.netTaker)} ${coin}
                     </div>
-                    <div class="text-[11px] font-num text-zinc-400">
-                        매수 <span class="text-pos">${fmtCoinAmt(flowSummary.totalBuy)}</span> · 매도 <span class="text-neg">${fmtCoinAmt(flowSummary.totalSell)}</span>
+                    <div class="text-xs font-num text-zinc-300">
+                        매수 <span class="text-pos font-semibold">${fmtCoinAmt(flowSummary.totalBuy)}</span> · 매도 <span class="text-neg font-semibold">${fmtCoinAmt(flowSummary.totalSell)}</span>
                     </div>
                 </div>
-                <div class="text-[11px] text-zinc-500 mt-1 flex items-center justify-between font-num">
-                    <span>24h 지연 블록(volume_delayed): <strong class="text-zinc-300">${fmtCoinAmt(deribitDelayedVol24h)} ${coin}</strong></span>
-                    <span>8h 내 공시 RFQ: <strong class="${flowSummary.delayedBlockCount > 0 ? 'text-amber-300' : 'text-zinc-400'}">${flowSummary.delayedBlockCount}건 (${fmtCoinAmt(flowSummary.delayedBlockVol)})</strong></span>
+                <div class="text-xs text-zinc-300 mt-1.5 flex items-center justify-between flex-wrap gap-1.5 font-num">
+                    <span>24h 지연 블록: <strong class="text-white">${fmtCoinAmt(deribitDelayedVol24h)} ${coin}</strong></span>
+                    <span>8h 공시 RFQ: <strong class="${flowSummary.delayedBlockCount > 0 ? 'text-amber-300' : 'text-zinc-200'}">${flowSummary.delayedBlockCount}건 (${fmtCoinAmt(flowSummary.delayedBlockVol)})</strong></span>
                 </div>
             </div>
 
             <!-- 3. 시차 신뢰도 레짐 & 기간구조 진단 -->
-            <div class="metric-cell p-3 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">8H Lag Guard &amp; Term Structure</span>
-                    <span class="text-[10px] font-num ${isBackwardation ? 'text-rose-400 font-semibold' : 'text-zinc-400'}">
-                        ${isBackwardation ? '7D > 30D 백워데이션' : '기간구조 정상(Contango)'}
+            <div class="metric-cell p-3.5 flex flex-col justify-between gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-zinc-200 uppercase tracking-wide">8H Lag Guard &amp; Term Structure</span>
+                    <span class="text-xs font-num font-semibold ${isBackwardation ? 'text-rose-300' : 'text-zinc-300'}">
+                        ${isBackwardation ? '7D > 30D 백워데이션' : '기간구조 정상 (Contango)'}
                     </span>
                 </div>
                 <div class="my-0.5">${zoneBadgeHtml}</div>
-                <div class="text-[11px] text-zinc-500 mt-1">
-                    회전율 분자: <code class="text-zinc-300">volume_realtime</code> 전용 · ${cryptoVenueMode === 'multi' ? 'GEX에 OKX·Bybit 실시간 OI 병합 중' : 'Deribit 단독 OI 연산 중'}
+                <div class="text-xs text-zinc-300">
+                    회전율 분자: <code class="text-white font-semibold">volume_realtime</code> 전용 · ${cryptoVenueMode === 'multi' ? 'GEX에 OKX·Bybit 실시간 OI 병합 중' : 'Deribit 단독 OI 연산 중'}
                 </div>
             </div>
         </div>
@@ -213,7 +213,7 @@ function processCryptoFullChain(coin) {
     const clockBadge = document.getElementById('clock-mode-badge');
     if (clockBadge) {
         clockBadge.innerText = clockState.badgeText;
-        clockBadge.className = `px-2 py-0.5 rounded text-[10px] font-medium border ${clockState.badgeStyle}`;
+        clockBadge.className = `px-2.5 py-1 rounded-md text-xs font-semibold border ${clockState.badgeStyle}`;
     }
 
     updateCryptoLiveSpotHeader(coin);
@@ -264,6 +264,11 @@ function processCryptoFullChain(coin) {
                 ? (parseFloat(item.volume_realtime) || 0)
                 : (parseFloat(item.volume) || 0);
             const volDelayed = parseFloat(item.volume_delayed) || 0;
+            const bidP = parseFloat(item.bid_price);
+            const askP = parseFloat(item.ask_price);
+            const hasTwoSided = isFinite(bidP) && isFinite(askP) && bidP > 0 && askP > 0;
+            const relSpread = hasTwoSided ? ((askP - bidP) / Math.max(1e-6, (askP + bidP) * 0.5)) : 99;
+            const isClean = hasTwoSided && relSpread <= 1.25;
 
             totalDeribitOi += oi;
             totalDelayedVol24h += volDelayed;
@@ -283,6 +288,8 @@ function processCryptoFullChain(coin) {
                     volDelayed: 0,
                     iv: 0,
                     ivWeight: 0,
+                    hasTwoSidedQuote: false,
+                    isCleanQuote: false,
                     ivInterpolated: false
                 };
             }
@@ -293,6 +300,8 @@ function processCryptoFullChain(coin) {
             rec.deribitOi += oi;
             rec.vol += volRt;
             rec.volDelayed += volDelayed;
+            if (hasTwoSided) rec.hasTwoSidedQuote = true;
+            if (isClean) rec.isCleanQuote = true;
 
             if (iv > 0.005) {
                 const w = Math.max(oi + volRt, 1);
@@ -353,6 +362,7 @@ function processCryptoFullChain(coin) {
     st.atmIv7d = computeCryptoAtmIvDays(parsedOptions, expMap, spotRef, clockState.evalTimeMs, 7);
     st.atmIv30Fallback = computeCryptoAtmIvDays(parsedOptions, expMap, spotRef, clockState.evalTimeMs, 30);
     const effectiveDvol = st.dvol30 > 0 ? st.dvol30 : st.atmIv30Fallback;
+    if (typeof refreshCryptoIvrMetrics === "function") refreshCryptoIvrMetrics(coin);
     const isBackwardation = st.atmIv7d > 0 && effectiveDvol > 0 && (st.atmIv7d - effectiveDvol) > 1.0;
 
     interpolateMissingIVs(parsedOptions, (effectiveDvol > 0 ? effectiveDvol : 52.0) / 100.0);
@@ -377,7 +387,7 @@ function processCryptoFullChain(coin) {
     const cadEl = document.getElementById('cadence-badge');
     if (cadEl) {
         cadEl.innerText = selected.cadenceInfo.badge;
-        cadEl.className = `px-2 py-0.5 rounded text-[11px] font-medium border ${selected.cadenceInfo.style}`;
+        cadEl.className = `px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap ${selected.cadenceInfo.style}`;
     }
 
     const { l0, l1, lM, lNM } = selected.labels;
@@ -402,6 +412,7 @@ function processCryptoFullChain(coin) {
     document.getElementById('nextmonth-expiry-badge').innerText = `${selected.expNM.expStr} · ${selected.expNM.desc}`;
 
     st.metrics = {};
+    st.tierSummaries = {};
     latestMetrics = st.metrics;
 
     st.exportState = {
@@ -419,6 +430,14 @@ function processCryptoFullChain(coin) {
         spot8hChgPct,
         dvol30: effectiveDvol,
         atmIv7d: st.atmIv7d,
+        ivr52w: st.ivr52w !== null ? Number(st.ivr52w.toFixed(1)) : "",
+        ivp52w: st.ivp52w !== null ? Number(st.ivp52w.toFixed(1)) : "",
+        rvShortPct: st.rv7d !== null ? Number(st.rv7d.toFixed(2)) : "",
+        rv30dPct: st.rv30d !== null ? Number(st.rv30d.toFixed(2)) : "",
+        vrp30dPctP: (effectiveDvol > 0 && st.rv30d !== null) ? Number((effectiveDvol - st.rv30d).toFixed(2)) : "",
+        termOrWingSpreadPctP: (effectiveDvol > 0 && st.atmIv30Fallback > 0) ? Number((effectiveDvol - st.atmIv30Fallback).toFixed(2)) : "",
+        t1GexSharePct: 0,
+        structuralGexUsd: 0,
         deribitTotalOi: totalDeribitOi,
         okxTotalOi: totalOkxOi,
         bybitTotalOi: totalBybitOi,
@@ -426,13 +445,90 @@ function processCryptoFullChain(coin) {
     };
     latestExportState = st.exportState;
 
-    const ctx = { coin, spotRef, spot8hChgPct, isBackwardation, clockState, flowByKey: flowSummary.byKey };
+    const ctx = { coin, spotRef, spot8hChgPct, effectiveDvol, isBackwardation, clockState, flowByKey: flowSummary.byKey };
     runCryptoQuantEngine(parsedOptions, selected.exp0, ctx, "0dte", l0);
     runCryptoQuantEngine(parsedOptions, selected.exp1, ctx, "1dte", l1);
     runCryptoQuantEngine(parsedOptions, selected.expM, ctx, "monthly", lM);
     runCryptoQuantEngine(parsedOptions, selected.expNM, ctx, "nextmonth", lNM);
 
+    finalizeCryptoCrossTierRegimes(coin, spotRef, effectiveDvol, isBackwardation);
     switchTab(currentActiveTab);
+}
+
+function finalizeCryptoCrossTierRegimes(coin, spotRef, effectiveDvol, isBackwardation) {
+    const st = cryptoState[coin];
+    if (!st) return;
+
+    const isNegativeVrp = effectiveDvol > 0 && st.rv30d !== null && st.rv30d > effectiveDvol;
+    const allSummaries = Object.values(st.tierSummaries);
+    const totalAbsGex = allSummaries.reduce((acc, s) => acc + Math.abs(s.netG || 0), 0);
+    const t1 = st.tierSummaries["0dte"];
+    const t3 = st.tierSummaries["monthly"];
+    const t4 = st.tierSummaries["nextmonth"];
+    const t1SharePct = (t1 && totalAbsGex > 0) ? (Math.abs(t1.netG || 0) / totalAbsGex) * 100 : 0;
+    const structuralGex = ((t3 ? t3.netG : 0) || 0) + ((t4 ? t4.netG : 0) || 0);
+
+    if (st.exportState) {
+        st.exportState.t1GexSharePct = Number(t1SharePct.toFixed(1));
+        st.exportState.structuralGexUsd = Math.round(structuralGex);
+    }
+
+    const snap = getSavedSnapshot();
+    const snapDeltaIv = (snap && snap.iv30 > 0 && effectiveDvol > 0) ? (effectiveDvol - snap.iv30) : null;
+    const fundingOverheated = perpFundingRate !== null && !isNaN(perpFundingRate) && Math.abs(perpFundingRate) >= 0.00025;
+
+    Object.entries(st.tierSummaries).forEach(([prefixId, s]) => {
+        const sharePct = totalAbsGex > 0 ? (Math.abs(s.netG || 0) / totalAbsGex) * 100 : 0;
+        s.tierGexSharePct = sharePct;
+
+        const regime = classifyMarketRegime({
+            isCrypto: true,
+            coin,
+            spotRef,
+            fwdRef: s.fwd0,
+            zeroGammaPrice: s.zeroGammaPrice,
+            netG: s.netG,
+            netVanna: s.netVanna,
+            skew25d: s.skew,
+            tierAtmIv: s.tierAtmIvPct,
+            iv30: effectiveDvol,
+            isBackwardation,
+            isNegativeVrp,
+            dealerModeSqueeze: cryptoDealerMode === "squeeze",
+            topPWall: s.topPWall,
+            topCWall: s.topCWall,
+            tierGexSharePct: sharePct,
+            isOpexImminent: s.dte <= 2,
+            snapDeltaIv,
+            fundingOverheated
+        });
+
+        const ngSubEl = document.getElementById(`${prefixId}-netgamma-sub`);
+        if (ngSubEl) {
+            const baseLabel = s.netG >= 0 ? "완충" : "스퀴즈";
+            ngSubEl.innerText = `${baseLabel} · GEX 비중 ${sharePct.toFixed(0)}%`;
+        }
+
+        const regimeBanner = document.getElementById(`${prefixId}-regime-banner`);
+        if (regimeBanner) {
+            regimeBanner.className = `w-full md:w-auto px-3.5 py-1.5 rounded-md border text-xs md:text-[13px] font-semibold flex items-center justify-between gap-3 ${regime.bannerClass}`;
+            regimeBanner.innerHTML = `
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-2 h-2 rounded-full ${regime.dotClass}"></span>
+                    <span>${regime.title}</span>
+                    <span class="text-zinc-300 font-normal hidden sm:inline">| ${regime.detail}</span>
+                    ${regime.pillsHtml}
+                </div>`;
+        }
+
+        if (st.exportState && Array.isArray(st.exportState.tiers)) {
+            const tierRow = st.exportState.tiers.find(tr => tr.tierId === prefixId);
+            if (tierRow) {
+                tierRow.regime = regime.code;
+                tierRow.tierGexSharePct = Number(sharePct.toFixed(1));
+            }
+        }
+    });
 }
 
 function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
@@ -479,16 +575,12 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
         }
     });
 
-    // 25D Skew 산출 (25Δ Put IV - 25Δ Call IV, 실시간 호가 mark_iv 기준)
-    const activeCalls = options.filter(o => o.isCall && (o.oi > 0 || o.vol > 0) && o.iv > 0.01 && !o.ivInterpolated);
-    const activePuts = options.filter(o => !o.isCall && (o.oi > 0 || o.vol > 0) && o.iv > 0.01 && !o.ivInterpolated);
-    let skew = 0;
-    if (activeCalls.length > 0 && activePuts.length > 0) {
-        const call25 = activeCalls.reduce((p, c) => Math.abs(c.bsDelta - 0.25) < Math.abs(p.bsDelta - 0.25) ? c : p);
-        const put25 = activePuts.reduce((p, c) => Math.abs(c.bsDelta - (-0.25)) < Math.abs(p.bsDelta - (-0.25)) ? c : p);
-        skew = (put25.iv - call25.iv) * 100.0;
-    }
-    const isCallSkewInverted = skew <= -2.0;
+    // DVOL |Δ|<0.05 윙 절삭 + 양방향 호가 필터 기반 25D Skew(RR25), 25D Butterfly(BF25) 및 ±1σ 기대변동폭 산출
+    const T_em_years = Math.max((expInfo.dt.getTime() - clockState.evalTimeMs) / (86400000 * 365), (1 / 24) / 365);
+    const surface = computeTierSurfaceAndExpectedMove(options, fwd0, spotRef, T_em_years, true);
+    const skew = surface.skew25d;
+    const bf25 = surface.bf25d;
+    const tierAtmIvPct = surface.tierAtmIvPct;
     const effectiveDealerMode = cryptoDealerMode === "squeeze" ? "squeeze" : "standard";
 
     const totalCallOi = Object.values(callOiMap).reduce((a, b) => a + b, 0);
@@ -504,11 +596,11 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
     const oiNoticeEl = document.getElementById(`${prefixId}-oi-lag-notice`);
     if (oiNoticeEl) {
         if (isRedZone) {
-            oiNoticeEl.innerHTML = `<span class="px-2 py-0.5 rounded bg-rose-950/60 border border-rose-700/60 text-rose-300 font-semibold">RED ZONE · 8h 현물 급변(${spot8hChgPct >= 0 ? '+' : ''}${spot8hChgPct.toFixed(1)}%) · 우측 8h 유량 우선</span>`;
+            oiNoticeEl.innerHTML = `<span class="status-pill status-pill-red"><span class="status-pill-dot bg-rose-400"></span>RED · 8h 현물 급변(${spot8hChgPct >= 0 ? '+' : ''}${spot8hChgPct.toFixed(1)}%) · 우측 유량 우선</span>`;
         } else if (isShortTier) {
-            oiNoticeEl.innerHTML = `<span class="px-2 py-0.5 rounded bg-amber-950/40 border border-amber-800/50 text-amber-300/90 font-medium">AMBER · Deribit t−8h + OKX·Bybit 실시간 병기 (단위: ${coin})</span>`;
+            oiNoticeEl.innerHTML = `<span class="status-pill status-pill-amber"><span class="status-pill-dot bg-amber-400"></span>단기 · Deribit(t−8h) + 실시간 OI 병기 (${coin})</span>`;
         } else {
-            oiNoticeEl.innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-950/35 border border-emerald-800/50 text-emerald-300/90 font-medium">GREEN · 거시 누적재고 신뢰구간 85~95% (단위: ${coin})</span>`;
+            oiNoticeEl.innerHTML = `<span class="status-pill status-pill-green"><span class="status-pill-dot bg-emerald-400"></span>거시 누적재고 신뢰구간 85~95% (${coin})</span>`;
         }
     }
 
@@ -526,7 +618,7 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
     });
 
     // 그릭스 합산 (승수 = 1 Coin)
-    let netD = 0, netG = 0, netTheta = 0, netVega = 0, netVanna = 0, netCharm = 0;
+    let netD = 0, netG = 0, netTheta = 0, netVega = 0, netVanna = 0, netCharm = 0, netVomma = 0;
     for (let i = 0; i < options.length; i++) {
         const opt = options[i];
         if (opt.oi <= 0) continue;
@@ -541,6 +633,7 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
         netVega += g.vega * opt.oi;
         netVanna += g.vanna * opt.oi * dealerMult;
         netCharm += g.charm * opt.oi * dealerMult;
+        netVomma += g.vomma * opt.oi * dealerMult;
     }
 
     // Zero Gamma / Zero Delta 스캔 (±25% 구간, Black-76 선도가 비례 스캔)
@@ -588,44 +681,131 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
         : 0;
 
     cryptoState[coin].metrics[expInfo.expStr] = {
-        maxPainStrike, zeroGammaPrice, zeroDeltaPrice, netG, netD, skew, pcr, netVega, netTheta, netVanna, netCharm
+        maxPainStrike, zeroGammaPrice, zeroDeltaPrice, netG, netD, skew, bf25, tierAtmIvPct, pcr, netVega, netTheta, netVanna, netCharm, netVomma
     };
 
-    // 7대 핵심 지표 카드 업데이트
+    const sortedCalls = Object.entries(callOiMap).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const sortedPuts = Object.entries(putOiMap).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const topCWallStrike = sortedCalls.length > 0 ? parseFloat(sortedCalls[0][0]) : 0;
+    const topPWallStrike = sortedPuts.length > 0 ? parseFloat(sortedPuts[0][0]) : 0;
+    const tierCodeMap = { "0dte": "T1", "1dte": "T2", "monthly": "T3", "nextmonth": "T4" };
+
+    cryptoState[coin].tierSummaries[prefixId] = {
+        tierId: prefixId,
+        tierCode: tierCodeMap[prefixId] || prefixId,
+        expStr: expInfo.expStr,
+        dte: expInfo.dte,
+        fwd0,
+        zeroGammaPrice,
+        zeroDeltaPrice,
+        netG,
+        netVanna,
+        skew,
+        bf25,
+        tierAtmIvPct,
+        em1SigmaPct: surface.em1SigmaPct,
+        emLow1Sigma: surface.emLow1Sigma,
+        emHigh1Sigma: surface.emHigh1Sigma,
+        topPWall: topPWallStrike,
+        topCWall: topCWallStrike,
+        tierGexSharePct: 0
+    };
+
+    // 1행 7대 핵심 지표 카드 업데이트 (딜러 헤징 축 우선 / Max Pain 보조)
     document.getElementById(`${prefixId}-maxpain`).innerText = fmtStrike(maxPainStrike);
     document.getElementById(`${prefixId}-zerodelta`).innerText = zeroDeltaPrice > 0 ? fmtCryptoPrice(zeroDeltaPrice, coin) : "범위 외";
     document.getElementById(`${prefixId}-zerogamma`).innerText = zeroGammaPrice > 0 ? fmtCryptoPrice(zeroGammaPrice, coin) : "범위 외";
+
+    const zgSubEl = document.getElementById(`${prefixId}-zerogamma-sub`);
+    if (zgSubEl) {
+        if (zeroGammaPrice > 0 && spotRef > 0) {
+            const dPct = ((zeroGammaPrice - spotRef) / spotRef) * 100;
+            zgSubEl.innerText = `지수 대비 ${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
+        } else {
+            zgSubEl.innerText = "완충 / 추세가속 분기점";
+        }
+    }
+    const zdSubEl = document.getElementById(`${prefixId}-zerodelta-sub`);
+    if (zdSubEl) {
+        if (zeroDeltaPrice > 0 && spotRef > 0) {
+            const dPct = ((zeroDeltaPrice - spotRef) / spotRef) * 100;
+            zdSubEl.innerText = `지수 대비 ${dPct >= 0 ? '+' : ''}${dPct.toFixed(2)}%`;
+        } else {
+            zdSubEl.innerText = "순 델타 중립 균형가";
+        }
+    }
+
     document.getElementById(`${prefixId}-pcr`).innerText = pcr.toFixed(2);
     document.getElementById(`${prefixId}-pcr-sub`).innerText = `OI ${pcr.toFixed(2)} · RT Vol ${volPcr.toFixed(2)}`;
 
     const skewEl = document.getElementById(`${prefixId}-skew`);
-    skewEl.innerText = (skew > 0 ? "+" : "") + skew.toFixed(2) + "%p";
-    skewEl.className = `text-lg font-bold font-num ${skew > 0 ? 'text-neg' : 'text-pos'}`;
+    skewEl.innerText = surface.hasValid25d ? `${skew > 0 ? "+" : ""}${skew.toFixed(2)}%p` : "--";
+    skewEl.className = `text-xl font-bold font-num ${skew > 0 ? 'text-neg' : 'text-pos'}`;
+    const skewSubEl = document.getElementById(`${prefixId}-skew-sub`);
+    if (skewSubEl) {
+        skewSubEl.innerText = surface.hasValid25d
+            ? `P ${surface.put25IvPct.toFixed(1)}% − C ${surface.call25IvPct.toFixed(1)}%`
+            : "25Δ Put - Call IV";
+    }
 
     const ndEl = document.getElementById(`${prefixId}-netdelta`);
     const ndSubEl = document.getElementById(`${prefixId}-netdelta-sub`);
     ndEl.innerText = `${fmtSignedCoin(netD)} ${coin}`;
-    ndEl.className = `text-lg font-bold font-num ${netD >= 0 ? 'text-pos' : 'text-neg'}`;
+    ndEl.className = `text-xl font-bold font-num ${netD >= 0 ? 'text-pos' : 'text-neg'}`;
     ndSubEl.innerText = `${fmtLargeUSD(netD * spotRef)} (${cryptoInverseDeltaAdj ? '인버스보정' : 'Black-76'})`;
 
     const ngEl = document.getElementById(`${prefixId}-netgamma`);
     const ngSubEl = document.getElementById(`${prefixId}-netgamma-sub`);
     ngEl.innerText = fmtLargeUSD(netG);
-    ngEl.className = `text-lg font-bold font-num ${netG >= 0 ? 'text-pos' : 'text-neg'}`;
+    ngEl.className = `text-xl font-bold font-num ${netG >= 0 ? 'text-pos' : 'text-neg'}`;
     ngSubEl.innerText = netG >= 0 ? "변동성 완화 (완충)" : "추세 가속 (스퀴즈)";
+
+    // 2행: 변동성 곡면(ATM IV · ±1σ · 25D BF) 및 1·2차 그릭스 (Vega · Theta · Vanna · Charm · Vomma)
+    const tierIvEl = document.getElementById(`${prefixId}-tieriv`);
+    if (tierIvEl) {
+        tierIvEl.innerText = tierAtmIvPct > 0
+            ? `${tierAtmIvPct.toFixed(1)}% (±${surface.em1SigmaPct.toFixed(1)}%)`
+            : "--";
+    }
+    const emSubEl = document.getElementById(`${prefixId}-em1s-sub`);
+    if (emSubEl) {
+        emSubEl.innerText = surface.em1SigmaUsd > 0
+            ? `${fmtCryptoPrice(surface.emLow1Sigma, coin)} ~ ${fmtCryptoPrice(surface.emHigh1Sigma, coin)}`
+            : "기대변동 밴드 없음";
+    }
+
+    const bfEl = document.getElementById(`${prefixId}-bf25`);
+    if (bfEl) {
+        bfEl.innerText = (surface.hasValid25d && tierAtmIvPct > 0)
+            ? `${bf25 >= 0 ? '+' : ''}${bf25.toFixed(2)}%p`
+            : "--";
+        bfEl.className = `text-sm font-bold font-num mt-0.5 ${bf25 >= 3.0 ? 'text-amber-300' : 'text-zinc-100'}`;
+    }
+    const bfSubEl = document.getElementById(`${prefixId}-bf25-sub`);
+    if (bfSubEl) {
+        bfSubEl.innerText = (surface.hasValid25d && tierAtmIvPct > 0)
+            ? (bf25 >= 3.5 ? "양극단 테일 프리미엄 고조" : (bf25 >= 1.5 ? "완만한 스마일 곡률" : "평탄한 날개 구간"))
+            : "0.5(P25+C25)−ATM";
+    }
 
     document.getElementById(`${prefixId}-netvega`).innerText = fmtLargeUSD(netVega) + " /1%";
     document.getElementById(`${prefixId}-nettheta`).innerText = fmtLargeUSD(netTheta) + " /일";
 
     const vannaEl = document.getElementById(`${prefixId}-netvanna`);
     vannaEl.innerText = `${fmtSignedCoin(netVanna)} ${coin}/1%`;
-    vannaEl.className = `text-xs font-semibold font-num ${netVanna >= 0 ? 'text-pos' : 'text-neg'}`;
+    vannaEl.className = `text-sm font-bold font-num mt-0.5 ${netVanna >= 0 ? 'text-pos' : 'text-neg'}`;
 
     const charmEl = document.getElementById(`${prefixId}-netcharm`);
     charmEl.innerText = `${fmtSignedCoin(netCharm)} ${coin}/일`;
-    charmEl.className = `text-xs font-semibold font-num ${netCharm >= 0 ? 'text-pos' : 'text-neg'}`;
+    charmEl.className = `text-sm font-bold font-num mt-0.5 ${netCharm >= 0 ? 'text-pos' : 'text-neg'}`;
 
-    // 스냅샷 증감 배지 표시
+    const vommaEl = document.getElementById(`${prefixId}-netvomma`);
+    if (vommaEl) {
+        vommaEl.innerText = fmtLargeUSD(netVomma) + " /1%²";
+        vommaEl.className = `text-sm font-bold font-num mt-0.5 ${netVomma >= 0 ? 'text-sky-300' : 'text-rose-300'}`;
+    }
+
+    // 스냅샷 증감 배지 표시 (구버전 스냅샷 호환 undefined 가드)
     const snap = getSavedSnapshot();
     if (snap && snap.tiers && snap.tiers[expInfo.expStr]) {
         const prev = snap.tiers[expInfo.expStr];
@@ -636,107 +816,87 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
         renderDiffBadge(`${prefixId}-diff-netdelta`, netD - prev.netD, fmtSignedCoin);
         renderDiffBadge(`${prefixId}-diff-skew`, skew - prev.skew, v => (v > 0 ? "+" : "") + v.toFixed(2) + "%p", 'skew');
         renderDiffBadge(`${prefixId}-diff-pcr`, pcr - prev.pcr, v => (v > 0 ? "+" : "") + v.toFixed(2), 'skew');
+        if (prev.tierAtmIvPct !== undefined) renderDiffBadge(`${prefixId}-diff-tieriv`, tierAtmIvPct - prev.tierAtmIvPct, v => (v > 0 ? "+" : "") + v.toFixed(2) + "%p", 'skew');
+        if (prev.bf25 !== undefined) renderDiffBadge(`${prefixId}-diff-bf25`, bf25 - prev.bf25, v => (v > 0 ? "+" : "") + v.toFixed(2) + "%p", 'skew');
         renderDiffBadge(`${prefixId}-diff-netvega`, netVega - prev.netVega, fmtLargeUSD);
         renderDiffBadge(`${prefixId}-diff-nettheta`, netTheta - prev.netTheta, fmtLargeUSD);
         renderDiffBadge(`${prefixId}-diff-netvanna`, netVanna - prev.netVanna, fmtSignedCoin);
         renderDiffBadge(`${prefixId}-diff-netcharm`, netCharm - prev.netCharm, fmtSignedCoin);
+        if (prev.netVomma !== undefined) renderDiffBadge(`${prefixId}-diff-netvomma`, netVomma - prev.netVomma, fmtLargeUSD);
     } else {
         clearTierDiffBadges(prefixId);
     }
 
-    // 레짐 배너 (급성 청산 연쇄 경보 & 25Δ 콜 스큐 역전 경고 포함)
-    const regimeBanner = document.getElementById(`${prefixId}-regime-banner`);
-    const isAcuteCascade = netG < 0 && isBackwardation;
-    const squeezeNote = (cryptoDealerMode === "auto" && isCallSkewInverted)
-        ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-amber-950/70 text-amber-300 border border-amber-700/60">25Δ 콜스큐 역전 · 상방 스퀴즈 주의</span>`
-        : "";
-
-    if (isAcuteCascade) {
-        regimeBanner.className = "w-full md:w-auto px-3 py-1 rounded border text-xs font-semibold flex items-center justify-between gap-3 bg-rose-950/60 border-rose-600/70 text-rose-200";
-        regimeBanner.innerHTML = `
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-                <span>급성 청산 연쇄 경보 (NEGATIVE Γ + 7D&gt;DVOL 백워데이션)</span>
-                ${squeezeNote}
-            </div>`;
-    } else if (netG >= 0) {
-        regimeBanner.className = "w-full md:w-auto px-3 py-1 rounded border text-xs font-medium flex items-center justify-between gap-3 bg-emerald-950/30 border-emerald-800/50 text-emerald-300";
-        regimeBanner.innerHTML = `
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span>POSITIVE GAMMA · 변동성 억제 국면 (Fwd ${fmtCryptoPrice(fwd0, coin)})</span>
-                ${squeezeNote}
-            </div>`;
-    } else {
-        regimeBanner.className = "w-full md:w-auto px-3 py-1 rounded border text-xs font-medium flex items-center justify-between gap-3 bg-rose-950/30 border-rose-800/50 text-rose-300";
-        regimeBanner.innerHTML = `
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-                <span>NEGATIVE GAMMA · 추세 가속 국면 (Fwd ${fmtCryptoPrice(fwd0, coin)})</span>
-                ${squeezeNote}
-            </div>`;
-    }
-
-    const sortedCalls = Object.entries(callOiMap).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const sortedPuts = Object.entries(putOiMap).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
-
-    const topCWallStr = sortedCalls.length > 0 ? `${fmtStrike(parseFloat(sortedCalls[0][0]))} (${fmtCoinAmt(sortedCalls[0][1])})` : "-";
-    const topPWallStr = sortedPuts.length > 0 ? `${fmtStrike(parseFloat(sortedPuts[0][0]))} (${fmtCoinAmt(sortedPuts[0][1])})` : "-";
+    const topCWallStr = sortedCalls.length > 0 ? `${fmtStrike(topCWallStrike)} (${fmtCoinAmt(sortedCalls[0][1])})` : "-";
+    const topPWallStr = sortedPuts.length > 0 ? `${fmtStrike(topPWallStrike)} (${fmtCoinAmt(sortedPuts[0][1])})` : "-";
 
     const sumRow = document.getElementById(`sum-row-${prefixId}`);
     if (sumRow) {
         const zoneTag = isRedZone
-            ? `<span class="ml-1.5 px-1 py-0.2 text-[9px] rounded bg-rose-950/70 text-rose-300 border border-rose-700/50 font-sans">8h급변</span>`
+            ? `<span class="status-pill status-pill-red" title="최근 8시간 내 현물 ±4% 이상 급변 · 단기 지연 OI 단독 판독 주의"><span class="status-pill-dot bg-rose-400"></span>8h 급변 · OI 주의</span>`
             : (isShortTier
-                ? `<span class="ml-1.5 px-1 py-0.2 text-[9px] rounded bg-amber-950/60 text-amber-400 border border-amber-800/50 font-sans">8h유량병행</span>`
-                : `<span class="ml-1.5 px-1 py-0.2 text-[9px] rounded bg-emerald-950/50 text-emerald-400 border border-emerald-800/50 font-sans">거시신뢰</span>`);
+                ? `<span class="status-pill status-pill-amber" title="단기 만기물은 회전이 빠르므로 우측 실시간 체결량(RT Vol) 및 8h 테이커 플로우를 병행 확인"><span class="status-pill-dot bg-amber-400"></span>단기 · 체결량 병행</span>`
+                : `<span class="status-pill status-pill-green" title="누적 미결제약정이 두터워 8시간 시차 영향이 적은 거시 지지·저항 신뢰 구간 (85~95%)"><span class="status-pill-dot bg-emerald-400"></span>거시 매물대 신뢰</span>`);
+
+        const ivEmStr = tierAtmIvPct > 0
+            ? `<span class="text-white font-semibold">${tierAtmIvPct.toFixed(1)}%</span> <span class="text-xs text-zinc-400">(±${surface.em1SigmaPct.toFixed(1)}%)</span>`
+            : '-';
+        const skewBfStr = surface.hasValid25d
+            ? `<span class="${skew > 0 ? 'text-neg' : 'text-pos'} font-semibold">${(skew > 0 ? "+" : "") + skew.toFixed(1)}%p</span> <span class="text-xs text-zinc-400">BF ${bf25 >= 0 ? '+' : ''}${bf25.toFixed(1)}</span>`
+            : '-';
 
         sumRow.innerHTML = `
-            <td class="py-2 px-2 font-sans font-semibold text-zinc-200">${tierLabel} <span class="text-[11px] text-zinc-500 font-num font-normal ml-1">${expInfo.expStr}</span>${zoneTag}</td>
-            <td class="py-2 px-2 font-semibold text-pivot">${zeroGammaPrice > 0 ? fmtCryptoPrice(zeroGammaPrice, coin) : '-'}</td>
-            <td class="py-2 px-2 font-medium text-zinc-200">${zeroDeltaPrice > 0 ? fmtCryptoPrice(zeroDeltaPrice, coin) : '-'}</td>
-            <td class="py-2 px-2 text-zinc-400">${fmtStrike(maxPainStrike)}</td>
-            <td class="py-2 px-2 font-semibold ${netG >= 0 ? 'text-pos' : 'text-neg'}">${fmtLargeUSD(netG)}</td>
-            <td class="py-2 px-2 font-medium ${netD >= 0 ? 'text-pos' : 'text-neg'}">${fmtSignedCoin(netD)} ${coin}</td>
-            <td class="py-2 px-2 font-medium ${skew > 0 ? 'text-neg' : 'text-pos'}">${(skew > 0 ? "+" : "") + skew.toFixed(2)}%p</td>
-            <td class="py-2 px-2"><span class="text-pos">${topPWallStr}</span> <span class="text-zinc-600">–</span> <span class="text-neg">${topCWallStr}</span></td>
+            <td class="py-3 px-3">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span class="font-sans font-bold text-white">${tierLabel}</span>
+                    <span class="text-xs text-zinc-400 font-num">${expInfo.expStr}</span>
+                    ${zoneTag}
+                </div>
+            </td>
+            <td class="py-3 px-3 font-bold text-pivot whitespace-nowrap">${zeroGammaPrice > 0 ? fmtCryptoPrice(zeroGammaPrice, coin) : '-'}</td>
+            <td class="py-3 px-3 font-semibold text-zinc-100 whitespace-nowrap">${zeroDeltaPrice > 0 ? fmtCryptoPrice(zeroDeltaPrice, coin) : '-'}</td>
+            <td class="py-3 px-3 font-bold whitespace-nowrap ${netG >= 0 ? 'text-pos' : 'text-neg'}">${fmtLargeUSD(netG)}</td>
+            <td class="py-3 px-3 font-semibold whitespace-nowrap ${netD >= 0 ? 'text-pos' : 'text-neg'}">${fmtSignedCoin(netD)} ${coin}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${ivEmStr}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${skewBfStr}</td>
+            <td class="py-3 px-3 whitespace-nowrap font-semibold"><span class="text-pos">${topPWallStr}</span> <span class="text-zinc-500 mx-1">–</span> <span class="text-neg">${topCWallStr}</span></td>
+            <td class="py-3 px-3 font-medium text-zinc-400 whitespace-nowrap">${fmtStrike(maxPainStrike)}</td>
         `;
     }
 
-    // 좌측 OI Top 10: 통합/Deribit OI + 실시간 OKX·Bybit OI 병기
+    // 좌측 OI Top 10: 통합/Deribit OI + 실시간 OKX·Bybit OI 병기 (단일 셀 뎁스 바 적용)
     const renderCryptoOiTop10 = (sortedList, auxMap, elId, isCall) => {
         const tbody = document.getElementById(elId);
         if (sortedList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-5 text-zinc-600 font-sans text-xs">데이터 없음</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-zinc-400 font-sans text-xs">데이터 없음</td></tr>`;
             return;
         }
         const maxOi = Math.max(...sortedList.map(x => x[1]), 1e-6);
-        const barRgb = isCall ? "244, 63, 94" : "16, 185, 129";
+        const depthCls = isCall ? "depth-cell-call" : "depth-cell-put";
 
         tbody.innerHTML = sortedList.map(([strikeStr, oi], idx) => {
             const strike = parseFloat(strikeStr);
             const liveAux = auxMap[strike] || 0;
             const pct = Math.min(100, Math.round((oi / maxOi) * 100));
-            const rankCls = idx < 3 ? "text-zinc-200 font-semibold" : "text-zinc-500";
-            const strikeCls = isCall ? "text-rose-400" : "text-emerald-400";
-            const rowBg = `background: linear-gradient(to left, rgba(${barRgb}, 0.11) ${pct}%, transparent ${pct}%);`;
+            const rankCls = idx < 3 ? "text-zinc-100 font-bold" : "text-zinc-400";
+            const strikeCls = isCall ? "text-rose-300" : "text-emerald-300";
 
             return `
-                <tr class="hover:bg-zinc-800/40 transition-colors" style="${rowBg}">
-                    <td class="py-1.5 px-1.5 text-[11px] ${rankCls}">${String(idx + 1).padStart(2, '0')}</td>
-                    <td class="py-1.5 px-1.5 font-semibold ${strikeCls}">${fmtStrike(strike)}</td>
-                    <td class="py-1.5 px-1.5 text-right text-zinc-100 font-medium">${fmtCoinAmt(oi)}</td>
-                    <td class="py-1.5 px-1.5 text-right text-teal-300/90">${liveAux > 0 ? fmtCoinAmt(liveAux) : '-'}</td>
+                <tr class="hover:bg-zinc-800/50 transition-colors">
+                    <td class="py-2 px-2 text-xs ${rankCls}">${String(idx + 1).padStart(2, '0')}</td>
+                    <td class="py-2 px-2 font-bold ${strikeCls} whitespace-nowrap">${fmtStrike(strike)}</td>
+                    <td class="py-2 px-2 text-right text-white font-semibold ${depthCls}" style="background-size: ${pct}% 100%;">${fmtCoinAmt(oi)}</td>
+                    <td class="py-2 px-2 text-right text-teal-300 font-medium">${liveAux > 0 ? fmtCoinAmt(liveAux) : '-'}</td>
                 </tr>`;
         }).join('');
     };
 
-    // 우측 실시간 체결량(volume_realtime) Top 10 + 8h 순 테이커 & 지연 블록 표시
+    // 우측 실시간 체결량(volume_realtime) Top 10 + 8h 순 테이커 & 지연 블록 표시 (단일 셀 뎁스 바 적용)
     const renderCryptoVolTop10 = (mapRtVol, mapOi, mapDelVol, elId, isCall) => {
         const tbody = document.getElementById(elId);
         const sorted = Object.entries(mapRtVol).filter(w => w[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
         if (sorted.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-zinc-600 font-sans text-xs">실시간 체결 없음</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-zinc-400 font-sans text-xs">실시간 체결 없음</td></tr>`;
             return;
         }
         const maxVol = Math.max(...sorted.map(x => x[1]), 1e-6);
@@ -753,25 +913,24 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
             const turnover = ratio !== null ? ratio.toFixed(0) + "%" : "NEW";
             const isHot = ratio === null || ratio >= 100;
             const pct = Math.min(100, Math.round((rtVol / maxVol) * 100));
-            const rankCls = idx < 3 ? "text-zinc-200 font-semibold" : "text-zinc-500";
-            const strikeCls = isCall ? "text-rose-400" : "text-emerald-400";
-            const turnCls = isHot ? "text-zinc-100 font-semibold bg-zinc-800 px-1 py-0.2 rounded" : "text-zinc-400";
-            const rowBg = `background: linear-gradient(to left, rgba(255, 255, 255, 0.055) ${pct}%, transparent ${pct}%);`;
+            const rankCls = idx < 3 ? "text-zinc-100 font-bold" : "text-zinc-400";
+            const strikeCls = isCall ? "text-rose-300" : "text-emerald-300";
+            const turnCls = isHot ? "text-amber-200 font-bold bg-amber-500/20 border border-amber-500/35 px-1.5 py-0.5 rounded" : "text-zinc-300";
 
             const flowStr = Math.abs(netTaker) >= 0.05
-                ? `<span class="${netTaker >= 0 ? 'text-pos' : 'text-neg'}">${fmtSignedCoin(netTaker)}</span>`
-                : `<span class="text-zinc-500">-</span>`;
+                ? `<span class="${netTaker >= 0 ? 'text-pos' : 'text-neg'} font-semibold">${fmtSignedCoin(netTaker)}</span>`
+                : `<span class="text-zinc-400">-</span>`;
             const blkTag = hasBlock
-                ? `<span class="ml-1 px-1 text-[9px] rounded bg-amber-950/70 text-amber-300 border border-amber-700/60" title="지연 블록 체결 ${fmtCoinAmt(delVol)} ${coin}">BLK</span>`
+                ? `<span class="ml-1.5 px-1.5 py-0.5 text-[11px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="지연 블록 체결 ${fmtCoinAmt(delVol)} ${coin}">BLK</span>`
                 : "";
 
             return `
-                <tr class="hover:bg-zinc-800/40 transition-colors" style="${rowBg}">
-                    <td class="py-1.5 px-1.5 text-[11px] ${rankCls}">${String(idx + 1).padStart(2, '0')}</td>
-                    <td class="py-1.5 px-1.5 font-semibold ${strikeCls}">${fmtStrike(strike)}${blkTag}</td>
-                    <td class="py-1.5 px-1.5 text-right font-medium text-zinc-100">${fmtCoinAmt(rtVol)}</td>
-                    <td class="py-1.5 px-1.5 text-right text-[11px]">${flowStr}</td>
-                    <td class="py-1.5 px-1.5 text-right text-[11px]"><span class="${turnCls}">${turnover}</span></td>
+                <tr class="hover:bg-zinc-800/50 transition-colors">
+                    <td class="py-2 px-2 text-xs ${rankCls}">${String(idx + 1).padStart(2, '0')}</td>
+                    <td class="py-2 px-2 font-bold ${strikeCls} whitespace-nowrap">${fmtStrike(strike)}${blkTag}</td>
+                    <td class="py-2 px-2 text-right font-semibold text-white depth-cell-vol" style="background-size: ${pct}% 100%;">${fmtCoinAmt(rtVol)}</td>
+                    <td class="py-2 px-2 text-right text-xs font-semibold">${flowStr}</td>
+                    <td class="py-2 px-2 text-right text-xs"><span class="${turnCls}">${turnover}</span></td>
                 </tr>`;
         }).join('');
     };
@@ -851,8 +1010,12 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
             expiry: expInfo.expStr,
             dte: expInfo.dte,
             forwardPrice: Number(fwd0.toFixed(2)),
-            regime: isAcuteCascade ? "ACUTE_CASCADE_ALERT" : (netG >= 0 ? "POSITIVE_GAMMA" : "NEGATIVE_GAMMA"),
+            regime: netG >= 0 ? "COMPRESSION_PIN" : "NEGATIVE_GAMMA_TREND",
             preSettlementLag: isRedZone,
+            tierAtmIvPct: Number(tierAtmIvPct.toFixed(2)),
+            em1SigmaPct: Number(surface.em1SigmaPct.toFixed(2)),
+            emLow1Sigma: Number(surface.emLow1Sigma.toFixed(2)),
+            emHigh1Sigma: Number(surface.emHigh1Sigma.toFixed(2)),
             zeroGamma: zeroGammaPrice > 0 ? Number(zeroGammaPrice.toFixed(2)) : "",
             zeroDelta: zeroDeltaPrice > 0 ? Number(zeroDeltaPrice.toFixed(2)) : "",
             maxPain: maxPainStrike,
@@ -860,6 +1023,7 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
             netDeltaShares: Number(netD.toFixed(2)),
             netDeltaUsd: Math.round(netD * spotRef),
             skew25dPctP: Number(skew.toFixed(2)),
+            bf25dPctP: Number(bf25.toFixed(2)),
             pcrOi: Number(pcr.toFixed(4)),
             pcrVol: Number(volPcr.toFixed(4)),
             totalCallOi: Number(totalCallOi.toFixed(2)),
@@ -870,6 +1034,8 @@ function runCryptoQuantEngine(allOptions, expInfo, ctx, prefixId, tierLabel) {
             netThetaUsd: Math.round(netTheta),
             netVannaShares: Number(netVanna.toFixed(2)),
             netCharmShares: Number(netCharm.toFixed(2)),
+            netVommaUsd: Math.round(netVomma),
+            tierGexSharePct: 0,
             top1PWallStrike: sortedPuts.length > 0 ? parseFloat(sortedPuts[0][0]) : "",
             top1PWallOi: sortedPuts.length > 0 ? Number(sortedPuts[0][1].toFixed(2)) : "",
             top1CWallStrike: sortedCalls.length > 0 ? parseFloat(sortedCalls[0][0]) : "",

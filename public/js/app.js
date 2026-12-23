@@ -165,8 +165,11 @@ function changeSymbol(sym, overrideDivYield = null) {
 
     renderQuickSymbolBar();
     cboeSpotPrice = 0;
+    currentAtmIv30 = 0;
+    currentAtmIv9d = 0;
     rawCboeChain = null;
     latestMetrics = {};
+    latestTierSummaries = {};
     latestExportState = null;
 
     if (activeMarketSection !== "us") {

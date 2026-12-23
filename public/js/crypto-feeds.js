@@ -120,6 +120,112 @@ async function fetchDeribitDvolBackfill(coin) {
     } catch (e) {}
 }
 
+// 52주 일봉 DVOL 히스토리(IVR/IVP) 및 30일·7일 실현변동성(RV/Parkinson) 백필 (30분 캐시)
+function refreshCryptoIvrMetrics(coin) {
+    const st = cryptoState[coin];
+    const effDvol = st.dvol30 > 0 ? st.dvol30 : st.atmIv30Fallback;
+    if (effDvol > 0 && Array.isArray(st.dvolHistory365) && st.dvolHistory365.length >= 15) {
+        const stats = computeIvrAndIvp(effDvol, st.dvolHistory365);
+        st.ivr52w = stats.ivr;
+        st.ivp52w = stats.ivp;
+        st.dvol52wLow = stats.low;
+        st.dvol52wHigh = stats.high;
+    }
+}
+
+async function fetchCryptoVolHistory(coin) {
+    const st = cryptoState[coin];
+    if (!st) return;
+    if (Date.now() - st.volHistoryFetchedAt < VOL_HISTORY_TTL_MS && st.dvolHistory365.length > 30) {
+        refreshCryptoIvrMetrics(coin);
+        return;
+    }
+
+    const now = Date.now();
+    const start365 = now - 365 * 86400 * 1000;
+    const dvol1dUrl = `https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${coin}&start_timestamp=${start365}&end_timestamp=${now}&resolution=1D`;
+    const dvol12hUrl = `https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${coin}&start_timestamp=${start365}&end_timestamp=${now}&resolution=43200`;
+
+    const fetchDvolSeries = async () => {
+        try {
+            const { json } = await fetchCryptoJson(dvol1dUrl, 10000);
+            const arr = json && json.result && json.result.data;
+            if (Array.isArray(arr) && arr.length >= 15) {
+                return arr.map(c => parseFloat(c[4])).filter(v => isFinite(v) && v > 0);
+            }
+        } catch (e) {}
+        try {
+            const { json } = await fetchCryptoJson(dvol12hUrl, 10000);
+            const arr = json && json.result && json.result.data;
+            if (Array.isArray(arr) && arr.length >= 15) {
+                const byDay = {};
+                arr.forEach(c => {
+                    const ts = Number(c[0]) || 0;
+                    const v = parseFloat(c[4]);
+                    if (ts > 0 && isFinite(v) && v > 0) {
+                        const dayKey = new Date(ts).toISOString().slice(0, 10);
+                        byDay[dayKey] = v;
+                    }
+                });
+                return Object.keys(byDay).sort().map(k => byDay[k]);
+            }
+        } catch (e) {}
+        return [];
+    };
+
+    const fetchDailyBars = async () => {
+        try {
+            const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${coin}USDT&interval=1d&limit=40`, { cache: "no-store" });
+            if (res.ok) {
+                const kl = await res.json();
+                if (Array.isArray(kl) && kl.length >= 15) {
+                    return kl.map(k => ({
+                        high: parseFloat(k[2]) || 0,
+                        low: parseFloat(k[3]) || 0,
+                        close: parseFloat(k[4]) || 0
+                    })).filter(b => b.close > 0);
+                }
+            }
+        } catch (e) {}
+        try {
+            const start45 = now - 45 * 86400 * 1000;
+            const url = `https://www.deribit.com/api/v2/public/get_tradingview_chart_data?instrument_name=${coin}-PERPETUAL&start_timestamp=${start45}&end_timestamp=${now}&resolution=1D`;
+            const { json } = await fetchCryptoJson(url, 9000);
+            const r = json && json.result;
+            if (r && Array.isArray(r.close) && r.close.length >= 15) {
+                return r.close.map((cl, idx) => ({
+                    high: parseFloat((r.high && r.high[idx]) || cl) || 0,
+                    low: parseFloat((r.low && r.low[idx]) || cl) || 0,
+                    close: parseFloat(cl) || 0
+                })).filter(b => b.close > 0);
+            }
+        } catch (e) {}
+        return [];
+    };
+
+    const [dvolRes, barsRes] = await Promise.allSettled([fetchDvolSeries(), fetchDailyBars()]);
+    let updated = false;
+
+    if (dvolRes.status === "fulfilled" && Array.isArray(dvolRes.value) && dvolRes.value.length >= 15) {
+        st.dvolHistory365 = dvolRes.value;
+        refreshCryptoIvrMetrics(coin);
+        updated = true;
+    }
+
+    if (barsRes.status === "fulfilled" && Array.isArray(barsRes.value) && barsRes.value.length >= 15) {
+        const bars = barsRes.value;
+        const closes = bars.map(b => b.close);
+        st.rv7d = computeRealizedVolPct(closes, 7, 365);
+        st.rv30d = computeRealizedVolPct(closes, 30, 365);
+        st.parkinsonRv30d = computeParkinsonVolPct(bars, 30, 365);
+        updated = true;
+    }
+
+    if (updated) {
+        st.volHistoryFetchedAt = Date.now();
+    }
+}
+
 // 최근 8시간 온스크린 체결 및 지연 공시 Block RFQ 백필
 async function fetchDeribit8hTrades(coin) {
     const now = Date.now();
@@ -211,6 +317,7 @@ async function fetchCryptoOptionData(isManual = false) {
             fetchCryptoJson(invUrl, 13000),
             fetchCryptoJson(usdcUrl, 13000).catch(() => null),
             fetchDeribitDvolBackfill(coin),
+            fetchCryptoVolHistory(coin).catch(() => null),
             fetchMultiVenueLiveOI(coin),
             fetchDeribit8hTrades(coin),
             fetchCrypto8hSpotAnchor(coin)
@@ -260,7 +367,7 @@ async function fetchCryptoOptionData(isManual = false) {
             setFeedStatus('err', `${coin} API 오류`);
             const sumRow0 = document.getElementById('sum-row-0dte');
             if (sumRow0 && !st.deribitInverseRaw) {
-                sumRow0.innerHTML = `<td colspan="8" class="py-2 px-2 text-rose-400 font-sans">Deribit ${coin} 옵션 체인 수신에 실패했습니다. 네트워크 또는 프록시 설정을 확인해 주세요.</td>`;
+                sumRow0.innerHTML = `<td colspan="9" class="py-2 px-2 text-rose-400 font-sans">Deribit ${coin} 옵션 체인 수신에 실패했습니다. 네트워크 또는 프록시 설정을 확인해 주세요.</td>`;
             }
         }
     }
@@ -333,6 +440,7 @@ function connectDeribitWS(coin) {
                     const vol = parseFloat(data.volatility);
                     if (vol > 0) {
                         st.dvol30 = vol;
+                        refreshCryptoIvrMetrics(coin);
                         if (isCryptoSection() && getActiveCryptoCoin() === coin) {
                             updateCryptoLiveDvolHeader(coin);
                         }
