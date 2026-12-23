@@ -1,0 +1,272 @@
+:root {
+    --bg-base: #09090b;
+    --bg-panel: #111114;
+    --bg-elevated: #18181c;
+    --border-subtle: #222228;
+    --border-strong: #32323a;
+    --zero-gamma: #eab308;
+    --section-accent: #eab308;
+}
+
+body[data-market="us"] {
+    --section-accent: #eab308;
+}
+body[data-market="btc"] {
+    --section-accent: #f59e0b;
+}
+body[data-market="eth"] {
+    --section-accent: #2dd4bf;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: #f4f4f5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+.font-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+}
+
+.metric-cell {
+    background-color: #141418;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    transition: border-color 0.15s ease;
+}
+.metric-cell:hover {
+    border-color: var(--border-strong);
+}
+
+.text-pos { color: #10b981; }
+.text-neg { color: #f43f5e; }
+.text-pivot { color: #eab308; }
+
+/* 상단 고정 헤더 */
+.sticky-frame {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: rgba(9, 9, 11, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* 3-섹션 슬라이드 스위처 트랙 */
+.market-switcher-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.market-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background-color: #0c0c0f;
+    border: 1px solid #27272f;
+    border-radius: 6px;
+    padding: 2px;
+    min-width: 318px;
+}
+
+@media (max-width: 480px) {
+    .market-track {
+        min-width: 268px;
+    }
+}
+
+.market-glider {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / 3);
+    border-radius: 4px;
+    background-color: #1f1f26;
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+    pointer-events: none;
+}
+
+.market-track[data-active-idx="0"] .market-glider {
+    transform: translateX(0%);
+    border-color: rgba(234, 179, 8, 0.55);
+    background: linear-gradient(180deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.06));
+}
+.market-track[data-active-idx="1"] .market-glider {
+    transform: translateX(100%);
+    border-color: rgba(245, 158, 11, 0.6);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
+}
+.market-track[data-active-idx="2"] .market-glider {
+    transform: translateX(200%);
+    border-color: rgba(45, 212, 191, 0.55);
+    background: linear-gradient(180deg, rgba(45, 212, 191, 0.16), rgba(45, 212, 191, 0.05));
+}
+
+.market-seg-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #a1a1aa;
+    border-radius: 4px;
+    transition: color 0.18s ease;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.market-seg-btn:hover {
+    color: #f4f4f5;
+}
+.market-seg-btn.is-active[data-section="us"] {
+    color: #facc15;
+}
+.market-seg-btn.is-active[data-section="btc"] {
+    color: #fbbf24;
+}
+.market-seg-btn.is-active[data-section="eth"] {
+    color: #5eead4;
+}
+
+.slide-arrow-btn {
+    background-color: #121216;
+    border: 1px solid #27272f;
+    color: #a1a1aa;
+    border-radius: 5px;
+    width: 26px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+.slide-arrow-btn:hover {
+    background-color: #1e1e24;
+    color: #f4f4f5;
+    border-color: #3f3f46;
+}
+
+/* 섹션 전환 슬라이드 애니메이션 */
+.slide-enter-right {
+    animation: sectionSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide-enter-left {
+    animation: sectionSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sectionSlideFromRight {
+    0% {
+        opacity: 0.35;
+        transform: translateX(26px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes sectionSlideFromLeft {
+    0% {
+        opacity: 0.35;
+        transform: translateX(-26px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 만기 탭 네비게이션 (모던 상단 인디케이터 방식) */
+.tier-tab {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-top: 2px solid transparent;
+    border-radius: 5px;
+    transition: all 0.15s ease;
+}
+.tier-tab:hover {
+    background-color: #151519;
+    border-color: var(--border-strong);
+}
+.tier-tab-active {
+    background-color: var(--bg-elevated) !important;
+    border-color: var(--border-strong) !important;
+    border-top-color: var(--section-accent) !important;
+}
+
+/* 컨트롤 버튼 */
+.ctrl-btn {
+    background-color: #16161a;
+    border: 1px solid #27272f;
+    color: #eab308;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    transition: all 0.15s ease;
+}
+.ctrl-btn:hover {
+    background-color: #222228;
+    border-color: rgba(234, 179, 8, 0.5);
+    color: #facc15;
+}
+
+/* 크립토 필터 칩 버튼 */
+.chip-btn {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #a1a1aa;
+    transition: all 0.15s ease;
+}
+.chip-btn:hover {
+    color: #f4f4f5;
+    background-color: rgba(39, 39, 42, 0.7);
+}
+.chip-btn-active-btc {
+    background-color: #f59e0b;
+    color: #09090b !important;
+    font-weight: 700;
+}
+.chip-btn-active-eth {
+    background-color: #2dd4bf;
+    color: #09090b !important;
+    font-weight: 700;
+}
+
+/* 시세 갱신 미세 하이라이트 */
+.flash-spot { animation: flashNeutral 0.4s ease-out; }
+.flash-perp { animation: flashNeutral 0.35s ease-out; }
+@keyframes flashNeutral {
+    0% { background-color: rgba(255, 255, 255, 0.06); }
+    100% { background-color: transparent; }
+}
+
+/* 스크롤바 */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
