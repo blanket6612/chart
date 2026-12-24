@@ -213,7 +213,7 @@ function processCryptoFullChain(coin) {
     const clockBadge = document.getElementById('clock-mode-badge');
     if (clockBadge) {
         clockBadge.innerText = clockState.badgeText;
-        clockBadge.className = `px-2.5 py-1 rounded-md text-xs font-semibold border ${clockState.badgeStyle}`;
+        clockBadge.className = `px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap ${clockState.badgeStyle}`;
     }
 
     updateCryptoLiveSpotHeader(coin);

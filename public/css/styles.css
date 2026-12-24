@@ -130,7 +130,7 @@ body, button, input, select, textarea, code, pre, kbd, samp, .font-sans, .font-m
     background-image: linear-gradient(90deg, rgba(250, 204, 21, 0.13), rgba(250, 204, 21, 0.13));
 }
 
-/* 상단 고정 헤더 */
+/* 상단 고정 헤더 (모바일/태블릿 및 낮은 가로 화면에서는 고정 해제하여 본문 가시성 확보) */
 .sticky-frame {
     position: sticky;
     top: 0;
@@ -139,6 +139,15 @@ body, button, input, select, textarea, code, pre, kbd, samp, .font-sans, .font-m
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 1023px), (max-height: 680px) {
+    .sticky-frame {
+        position: relative;
+        top: auto;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
 }
 
 /* 3-섹션 슬라이드 스위처 트랙 */
@@ -159,9 +168,27 @@ body, button, input, select, textarea, code, pre, kbd, samp, .font-sans, .font-m
     min-width: 348px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 767px) {
+    .market-switcher-wrap {
+        width: 100%;
+    }
     .market-track {
-        min-width: 280px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .market-seg-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+    .ctrl-btn {
+        padding: 6px 8px;
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+    .chip-btn {
+        padding: 4px 8px;
+        font-size: 11.5px;
+        white-space: nowrap;
     }
 }
 
@@ -340,6 +367,40 @@ body, button, input, select, textarea, code, pre, kbd, samp, .font-sans, .font-m
 @keyframes flashNeutral {
     0% { background-color: rgba(255, 255, 255, 0.07); }
     100% { background-color: transparent; }
+}
+
+/* 스크롤바 숨김 유틸리티 (초소형 모바일 단일 행 스크롤용) */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 모바일 전용 상단 복귀 플로팅 버튼 */
+.mobile-top-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 13px;
+    border-radius: 9999px;
+    background-color: rgba(24, 24, 32, 0.94);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #facc15;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mobile-top-btn.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+}
+@media (min-width: 1024px) {
+    .mobile-top-btn { display: none !important; }
 }
 
 /* 스크롤바 */

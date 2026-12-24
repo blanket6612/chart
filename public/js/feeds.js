@@ -275,14 +275,20 @@ async function fetchCboeJsonGeneric(targetUrl, timeoutMs = 7500) {
 function parseCboeHistoricalBars(json) {
     const raw = json && json.data;
     if (!Array.isArray(raw)) return [];
-    return raw
-        .map(row => ({
-            date: row.date || "",
+    const byDate = new Map();
+    raw.forEach(row => {
+        const close = parseFloat(row.close) || 0;
+        if (close <= 0) return;
+        const dateKey = String(row.date || "");
+        const bar = {
+            date: dateKey,
             high: parseFloat(row.high) || 0,
             low: parseFloat(row.low) || 0,
-            close: parseFloat(row.close) || 0
-        }))
-        .filter(b => b.close > 0);
+            close
+        };
+        if (dateKey) byDate.set(dateKey, bar);
+    });
+    return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // 티커 1년 일봉(RV10/RV30/Parkinson/52W HV 백분위) 및 _VIX 52주 IVR/IVP 비동기 수집
@@ -379,7 +385,7 @@ async function fetchCboeChain(isManual = false) {
         upsertWatchlistSymbol(reqSym, dividendYield);
         processFullChain(json);
         setFeedStatus('ok', `Cboe (${routeName})`);
-        document.getElementById('val-update').innerText = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+        document.getElementById('val-update').innerText = new Date().toLocaleTimeString('en-GB', { hour12: false });
         resetPollCountdown(POLL_INTERVAL_MS, () => fetchCboeChain(false));
     } catch (err) {
         if (isCryptoSection() || currentSymbol !== reqSym) return;

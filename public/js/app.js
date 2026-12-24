@@ -248,6 +248,21 @@ function bindSectionShortcuts() {
     });
 }
 
+function scrollToTopSmooth() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function bindMobileScrollTop() {
+    const btn = document.getElementById('btn-mobile-top');
+    if (!btn) return;
+    const toggle = () => {
+        if (window.scrollY > 300) btn.classList.remove('is-hidden');
+        else btn.classList.add('is-hidden');
+    };
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
+}
+
 // ================= 초기 부팅 =================
 function bootTerminal() {
     document.getElementById('inp-proxy').value = customProxy;
@@ -259,6 +274,7 @@ function bootTerminal() {
     renderQuickSymbolBar();
     renderCryptoQuickControls();
     bindSectionShortcuts();
+    bindMobileScrollTop();
 
     // 저장된 활성 섹션으로 초기 기동 (슬라이드 모션 없이 즉시 진입)
     switchMarketSection(activeMarketSection, 0);

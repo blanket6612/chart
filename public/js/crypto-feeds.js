@@ -350,7 +350,7 @@ async function fetchCryptoOptionData(isManual = false) {
             if (edp > 0) st.indexSpot = edp;
         }
 
-        st.lastUpdatedStr = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+        st.lastUpdatedStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
 
         if (isCryptoSection() && getActiveCryptoCoin() === coin) {
             processCryptoFullChain(coin);

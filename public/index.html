@@ -19,18 +19,18 @@
             }
         };
     </script>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=20261224m">
 </head>
 <body class="overflow-y-scroll" data-market="us">
 
-    <!-- 1. 상단 고정 프레임 -->
+    <!-- 1. 상단 고정 프레임 (모바일/태블릿에서는 스크롤 해제) -->
     <header class="sticky-frame w-full">
-        <div class="max-w-[1680px] mx-auto px-4 md:px-6 py-3 space-y-3">
+        <div class="max-w-[1680px] mx-auto px-3 sm:px-4 md:px-6 py-2.5 md:py-3 space-y-2.5 md:space-y-3">
 
             <!-- [단락 1] 최상단 글로벌 섹션 슬라이드 셀렉터 (좌) & 유틸리티 컨트롤 버튼 (우측 정렬) -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 pb-2.5 md:pb-3 border-b border-zinc-800">
                 <!-- 좌측: 3-섹션 슬라이드 네비게이터 (US 주식 / BTC 옵션 / ETH 옵션) -->
-                <div class="market-switcher-wrap" title="섹션 전환 (단축키: [ / ] 또는 Alt + 1·2·3)">
+                <div class="market-switcher-wrap w-full md:w-auto" title="섹션 전환 (단축키: [ / ] 또는 Alt + 1·2·3)">
                     <button onclick="slideMarketSection(-1)" class="slide-arrow-btn" title="이전 섹션 슬라이드 ([)">&#8249;</button>
                     <div id="market-switcher-track" class="market-track font-num" data-active-idx="0">
                         <div class="market-glider"></div>
@@ -47,109 +47,108 @@
                     <button onclick="slideMarketSection(1)" class="slide-arrow-btn" title="다음 섹션 슬라이드 (])">&#8250;</button>
                 </div>
 
-                <!-- 우측: 스냅샷 · 갱신 · 설정 · CSV 제어 버튼 (오른쪽 정렬 고정) -->
-                <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-                    <button onclick="saveSnapshot()" class="ctrl-btn flex items-center gap-1.5" title="현재 섹션 지표를 브라우저에 기록해 실시간 증감량(Δ)을 추적합니다">
-                        <span class="w-2 h-2 rounded-full bg-[#facc15] inline-block"></span>
+                <!-- 우측: 스냅샷 · 갱신 · 설정 · CSV 제어 버튼 (모바일 단일 행 균등 배치 / 데스크톱 우측 정렬) -->
+                <div class="w-full md:w-auto md:ml-auto flex flex-nowrap md:flex-wrap items-center justify-between md:justify-end gap-1.5 md:gap-2 overflow-x-auto no-scrollbar">
+                    <button onclick="saveSnapshot()" class="ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap flex items-center gap-1.5" title="현재 섹션 지표를 브라우저에 기록해 실시간 증감량(Δ)을 추적합니다">
+                        <span class="w-2 h-2 rounded-full bg-[#facc15] inline-block shrink-0"></span>
                         <span id="btn-snap-text">스냅샷 고정</span>
                     </button>
-                    <button onclick="clearSnapshot()" id="btn-snap-clear" class="hidden ctrl-btn hover:!text-rose-400 hover:!border-rose-500/40" title="현재 섹션 스냅샷 초기화">
+                    <button onclick="clearSnapshot()" id="btn-snap-clear" class="hidden ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap hover:!text-rose-400 hover:!border-rose-500/40" title="현재 섹션 스냅샷 초기화">
                         초기화
                     </button>
-                    <button onclick="manualRefreshActiveSection()" class="ctrl-btn" title="현재 활성 섹션 옵션 체인 수동 갱신">
+                    <button onclick="manualRefreshActiveSection()" class="ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap" title="현재 활성 섹션 옵션 체인 수동 갱신">
                         갱신
                     </button>
-                    <button onclick="toggleConfigBar()" class="ctrl-btn" title="퀀트 모델 파라미터 및 프록시 설정">
+                    <button onclick="toggleConfigBar()" class="ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap" title="퀀트 모델 파라미터 및 프록시 설정">
                         설정
                     </button>
-                    <button onclick="exportFourTierCSV()" id="btn-csv-export" class="ctrl-btn" title="현재 섹션 4계층 그릭스 및 스트라이크별 상세 CSV 다운로드">
+                    <button onclick="exportFourTierCSV()" id="btn-csv-export" class="ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap" title="현재 섹션 4계층 그릭스 및 스트라이크별 상세 CSV 다운로드">
                         CSV 저장
                     </button>
-                    <button onclick="copyFourTierCSV()" id="btn-csv-copy" class="ctrl-btn" title="현재 섹션 4계층 CSV 데이터를 클립보드에 복사">
+                    <button onclick="copyFourTierCSV()" id="btn-csv-copy" class="ctrl-btn flex-1 md:flex-none justify-center whitespace-nowrap" title="현재 섹션 4계층 CSV 데이터를 클립보드에 복사">
                         CSV 복사
                     </button>
                 </div>
             </div>
 
             <!-- [단락 2] 현재 선택한 섹션 타이틀 · 필터 바 (좌) & 실시간 통합 시세 스트립 (우) -->
-            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3">
+            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-2.5 md:gap-3">
 
-                <!-- 좌측: 현재 활성 섹션 타이틀 & 섹션별 서브 필터 바 -->
-                <div class="flex flex-wrap items-center justify-between xl:justify-start w-full xl:w-auto gap-3">
-                    <div class="flex items-center gap-3 flex-wrap">
-                        <div class="flex items-center gap-2.5">
-                            <span id="title-accent-bar" class="w-1.5 h-5 bg-[#facc15] rounded-sm inline-block"></span>
-                            <h1 class="text-lg md:text-xl font-bold tracking-tight flex items-baseline gap-2">
+                <!-- 좌측: 현재 활성 섹션 타이틀 & 만기주기 배지 & 섹션별 서브 필터 바 -->
+                <div class="flex flex-col xl:flex-row xl:items-center w-full xl:w-auto gap-2 xl:gap-3">
+                    <div class="flex items-center justify-between xl:justify-start gap-2.5 w-full xl:w-auto">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="title-accent-bar" class="w-1.5 h-5 bg-[#facc15] rounded-sm inline-block shrink-0"></span>
+                            <h1 class="text-lg md:text-xl font-bold tracking-tight flex items-baseline gap-2 truncate">
                                 <span id="title-symbol" class="font-num text-[#facc15]">QQQ</span>
                                 <span id="title-sub-label" class="font-semibold text-zinc-300 text-sm">US Options</span>
                             </h1>
                         </div>
-
-                        <!-- [US 전용] 동적 티커 워치리스트 바 -->
-                        <div id="us-Watchlist-wrap" class="flex items-center">
-                            <div id="quick-sym-bar" class="flex items-center flex-wrap gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 text-xs font-num"></div>
-                        </div>
-
-                        <!-- [BTC · ETH 전용] 체인 범위 및 멀티베뉴 실시간 OI 토글 바 -->
-                        <div id="crypto-scope-wrap" class="hidden flex flex-wrap items-center gap-2">
-                            <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 font-num">
-                                <button id="chip-scope-all" onclick="setCryptoChainScope('all')" class="chip-btn" title="Deribit 코인 담보(Inverse) + USDC 선형 옵션 합산">Inv+USDC</button>
-                                <button id="chip-scope-inverse" onclick="setCryptoChainScope('inverse')" class="chip-btn" title="Deribit 코인 마진(Inverse) 옵션 단독">Inverse</button>
-                                <button id="chip-scope-usdc" onclick="setCryptoChainScope('usdc')" class="chip-btn" title="Deribit USDC 정산 선형 옵션 단독">USDC</button>
-                            </div>
-                            <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 font-num">
-                                <button id="chip-venue-multi" onclick="setCryptoVenueMode('multi')" class="chip-btn" title="Deribit(t-8h) + OKX·Bybit(실시간 0h) 미결제약정 통합">Deribit+OKX·Bybit</button>
-                                <button id="chip-venue-deribit" onclick="setCryptoVenueMode('deribit')" class="chip-btn" title="Deribit 옵션 미결제약정 단독 연산">Deribit 단독</button>
-                            </div>
-                        </div>
+                        <span id="cadence-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-[#facc15] border border-zinc-700 whitespace-nowrap shrink-0">만기주기 확인중</span>
                     </div>
 
-                    <span id="cadence-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-[#facc15] border border-zinc-700 whitespace-nowrap">만기주기 확인중</span>
+                    <!-- [US 전용] 동적 티커 워치리스트 바 -->
+                    <div id="us-Watchlist-wrap" class="w-full xl:w-auto flex items-center">
+                        <div id="quick-sym-bar" class="flex items-center flex-wrap gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 text-xs font-num"></div>
+                    </div>
+
+                    <!-- [BTC · ETH 전용] 체인 범위 및 멀티베뉴 실시간 OI 토글 바 -->
+                    <div id="crypto-scope-wrap" class="hidden w-full xl:w-auto flex flex-wrap items-center gap-1.5 md:gap-2">
+                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 font-num">
+                            <button id="chip-scope-all" onclick="setCryptoChainScope('all')" class="chip-btn" title="Deribit 코인 담보(Inverse) + USDC 선형 옵션 합산">Inv+USDC</button>
+                            <button id="chip-scope-inverse" onclick="setCryptoChainScope('inverse')" class="chip-btn" title="Deribit 코인 마진(Inverse) 옵션 단독">Inverse</button>
+                            <button id="chip-scope-usdc" onclick="setCryptoChainScope('usdc')" class="chip-btn" title="Deribit USDC 정산 선형 옵션 단독">USDC</button>
+                        </div>
+                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-700/80 rounded-md p-1 font-num">
+                            <button id="chip-venue-multi" onclick="setCryptoVenueMode('multi')" class="chip-btn" title="Deribit(t-8h) + OKX·Bybit(실시간 0h) 미결제약정 통합">Deribit+OKX·Bybit</button>
+                            <button id="chip-venue-deribit" onclick="setCryptoVenueMode('deribit')" class="chip-btn" title="Deribit 옵션 미결제약정 단독 연산">Deribit 단독</button>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 우측: 통합 시세 스트립 & 연동 상태 -->
-                <div class="flex flex-wrap items-center justify-between xl:justify-end w-full xl:w-auto gap-3.5">
-                    <div class="panel px-3.5 py-2 flex flex-wrap items-center divide-x divide-zinc-700/80">
+                <!-- 우측: 통합 시세 스트립 (모바일 2단 깔끔 그리드 / 태블릿+ 가로 3열) & 연동 상태 -->
+                <div class="flex flex-col sm:flex-row xl:flex-row items-stretch sm:items-center justify-between xl:justify-end w-full xl:w-auto gap-2.5 xl:gap-3.5">
+                    <div class="panel w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center overflow-hidden">
                         <!-- Spot / Deribit Index -->
-                        <div class="pr-4 transition-colors rounded" id="spot-card" title="기초자산 현물가 (US: Cboe 15m / Crypto: Deribit 실시간 지수 및 8h 변동률)">
-                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center gap-1.5">
+                        <div class="order-1 px-3 py-2 sm:pr-4 sm:pl-3.5 border-b border-r sm:border-b-0 border-zinc-700/80 transition-colors" id="spot-card" title="기초자산 현물가 (US: Cboe 15m / Crypto: Deribit 실시간 지수 및 8h 변동률)">
+                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center gap-1.5 flex-wrap">
                                 <span id="spot-label">QQQ SPOT</span>
                                 <span id="snap-diff-spot" class="font-num"></span>
                             </div>
-                            <div class="text-lg md:text-xl font-bold text-white font-num leading-snug mt-0.5" id="val-spot">--</div>
+                            <div class="text-base sm:text-lg md:text-xl font-bold text-white font-num leading-snug mt-0.5" id="val-spot">--</div>
                         </div>
 
                         <!-- Binance Perp & Basis / ETF Ratio -->
-                        <div class="px-4 transition-colors rounded" id="perp-card" title="바이낸스 무기한 선물 실시간 시세 · 베이시스 · 8시간 펀딩비율">
-                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center gap-1.5">
+                        <div class="order-3 sm:order-2 col-span-2 sm:col-span-1 px-3 py-2 sm:px-4 transition-colors" id="perp-card" title="바이낸스 무기한 선물 실시간 시세 · 베이시스 · 8시간 펀딩비율">
+                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center justify-between sm:justify-start gap-1.5 flex-wrap">
                                 <span id="perp-source-label">QQQUSDT PERP</span>
                                 <span id="val-basis" class="font-num px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs">BASIS --</span>
                             </div>
-                            <div class="flex items-baseline gap-2 leading-snug mt-0.5">
-                                <div class="text-lg md:text-xl font-bold text-white font-num" id="val-perp">--</div>
+                            <div class="flex items-baseline justify-between sm:justify-start gap-2 leading-snug mt-0.5">
+                                <div class="text-base sm:text-lg md:text-xl font-bold text-white font-num" id="val-perp">--</div>
                                 <span id="val-funding" class="text-xs font-num text-zinc-300" title="8시간 펀딩비율"></span>
                             </div>
                         </div>
 
                         <!-- 30D ATM IV / Deribit DVOL + 7D IV -->
-                        <div class="pl-4" id="iv-card" title="30일 연율화 내재변동성 (US: 30D ATM IV / Crypto: 실시간 DVOL 및 7D 기간구조)">
-                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center gap-1.5">
+                        <div class="order-2 sm:order-3 px-3 py-2 sm:pl-4 sm:pr-3.5 border-b sm:border-b-0 sm:border-l border-zinc-700/80" id="iv-card" title="30일 연율화 내재변동성 (US: 30D ATM IV / Crypto: 실시간 DVOL 및 7D 기간구조)">
+                            <div class="text-xs text-zinc-300 font-semibold uppercase tracking-wide flex items-center gap-1.5 flex-wrap">
                                 <span id="iv-label-text">30D ATM IV</span>
                                 <span id="snap-diff-iv" class="font-num"></span>
                             </div>
-                            <div class="text-lg md:text-xl font-bold text-white font-num leading-snug mt-0.5" id="val-iv">--</div>
+                            <div class="text-base sm:text-lg md:text-xl font-bold text-white font-num leading-snug mt-0.5" id="val-iv">--</div>
                         </div>
                     </div>
 
                     <!-- 상태 및 타이머 -->
-                    <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-1.5">
-                        <div class="flex items-center gap-2">
-                            <span id="clock-mode-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700">세션 확인중</span>
-                            <div id="feed-status" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700">
-                                <span class="w-2 h-2 rounded-full bg-zinc-400 mr-1.5"></span>수신 중
+                    <div class="flex flex-col sm:items-end justify-between w-full sm:w-auto gap-1.5">
+                        <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                            <span id="clock-mode-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 whitespace-nowrap">세션 확인중</span>
+                            <div id="feed-status" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700 whitespace-nowrap">
+                                <span class="w-2 h-2 rounded-full bg-zinc-400 mr-1.5 shrink-0"></span>수신 중
                             </div>
                         </div>
-                        <div class="text-xs text-zinc-400 font-num">
+                        <div class="text-xs text-zinc-400 font-num whitespace-nowrap text-right">
                             UPDATED <span id="val-update" class="text-zinc-200 font-medium">--:--:--</span>
                             <span id="val-countdown" class="text-zinc-400 ml-1">(5:00)</span>
                         </div>
@@ -360,14 +359,19 @@
         </footer>
     </main>
 
-    <script src="js/config.js"></script>
-    <script src="js/quant.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/feeds.js"></script>
-    <script src="js/crypto-feeds.js"></script>
-    <script src="js/engine.js"></script>
-    <script src="js/crypto-engine.js"></script>
-    <script src="js/export.js"></script>
-    <script src="js/app.js"></script>
+    <!-- 모바일 전용 상단 복귀 플로팅 버튼 -->
+    <button id="btn-mobile-top" onclick="scrollToTopSmooth()" class="mobile-top-btn is-hidden" title="상단 메뉴로 이동">
+        <span>&#8593;</span><span>상단</span>
+    </button>
+
+    <script src="js/config.js?v=20261224m"></script>
+    <script src="js/quant.js?v=20261224m"></script>
+    <script src="js/ui.js?v=20261224m"></script>
+    <script src="js/feeds.js?v=20261224m"></script>
+    <script src="js/crypto-feeds.js?v=20261224m"></script>
+    <script src="js/engine.js?v=20261224m"></script>
+    <script src="js/crypto-engine.js?v=20261224m"></script>
+    <script src="js/export.js?v=20261224m"></script>
+    <script src="js/app.js?v=20261224m"></script>
 </body>
 </html>

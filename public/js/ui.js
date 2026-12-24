@@ -862,14 +862,14 @@ function setFeedStatus(state, text) {
     const el = document.getElementById('feed-status');
     if (!el) return;
     if (state === 'ok') {
-        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-100 border border-zinc-600";
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>${text}`;
+        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-100 border border-zinc-600 whitespace-nowrap";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 shrink-0"></span>${text}`;
     } else if (state === 'loading') {
-        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700";
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse mr-1.5"></span>${text}`;
+        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700 whitespace-nowrap";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse mr-1.5 shrink-0"></span>${text}`;
     } else {
-        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-700/70";
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 mr-1.5"></span>${text}`;
+        el.className = "inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-700/70 whitespace-nowrap";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 mr-1.5 shrink-0"></span>${text}`;
     }
 }
 
